@@ -1,13 +1,15 @@
-from fastapi import FastAPI, Query, HTTPException
+from fastapi import FastAPI, Query, HTTPException, status
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from services import Trie
 import re
 from llm import llm_completion
 import db
+import logging
 
 
 app = FastAPI()
+logger = logging.getLogger(__name__)
 
 origins = [
     # add as necessary
@@ -68,14 +70,32 @@ def completion(text: str = Query(
 
 class CompletionRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=50, pattern=regex_validation)
-    completion: str
+    completion: str = Field(..., min_length=1, max_length=200)
 
 
-@app.post("/completions")
+@app.post("/completions", status_code=status.HTTP_201_CREATED)
 def record_completion(request: CompletionRequest):
-    lastrowid = db.insert_completion(request.text, request.completion)
+    try:
+        lastrowid = db.insert_completion(request.text, request.completion)
 
-    if lastrowid is None:
-        raise HTTPException(status_code=500, detail="could not insert completion")
+        if lastrowid is None:
+            logger.error(f"Failed to insert completion: {request.text}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to save completion"
+            )
 
-    return {"success": 200}
+        return {
+            "success": True,
+            "id": lastrowid
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error inserting completion: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to save completion"
+        )
+
