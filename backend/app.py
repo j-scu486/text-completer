@@ -27,6 +27,7 @@ app.add_middleware(
 
 trie = Trie()
 regex_validation = r"^[a-zA-Z\s.,!?;:'\"()-]+$"
+minimum_completions = 5
 
 @app.on_event("startup")
 async def startup():
@@ -45,7 +46,7 @@ class AutocompleteResponse(BaseModel):
     suggestions: list[str]
 
 
-@app.get("/completions")
+@app.get("/completions", response_model=AutocompleteResponse)
 def completion(text: str = Query(
     ...,
     min_length=1,
@@ -53,19 +54,28 @@ def completion(text: str = Query(
     pattern=regex_validation,
     description="Search prefix (letters only)"
 )):
-    results = [row[0] for row in db.get_recent_completions(text)]
+    try:
+        results = [row[0] for row in db.get_recent_completions(text)]
 
-    completions = 5 - len(results)
+        completions = minimum_completions - len(results)
 
-    if re.search(r'\s', text) and completions > 0: # Whitespace exists -> sentence completion
-        results += llm_completion(text, completions)
+        if re.search(r'\s', text) and completions > 0: # Whitespace exists -> sentence completion
+            results += llm_completion(text, completions)
 
-        if len(results) < 5:
-            raise HTTPException(status_code=500, detail="less than 5 completions")
-    else:
-        results += trie.autocomplete(text)
+            if len(results) < minimum_completions:
+                raise HTTPException(status_code=500, detail="less than 5 completions")
+        else:
+            results += trie.autocomplete(text)[:minimum_completions]
 
-    return AutocompleteResponse(prefix=text, suggestions=results)
+        return AutocompleteResponse(prefix=text, suggestions=results)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error in completion endpoint: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate completions"
+        )
 
 
 class CompletionRequest(BaseModel):
