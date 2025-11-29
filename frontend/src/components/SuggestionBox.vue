@@ -10,8 +10,8 @@ const { suggestions } = useSuggestions();
 </script>
 
 <template>
-  <div>
-    <h1>Suggestion(s)</h1>
+  <div class="container">
+    <h3>Suggestion(s)</h3>
     <div v-for="(suggestion, index) in suggestions" :key="index">
       <div class="suggestion" @click="emitCompletion(suggestion)">
         {{ suggestion }}
@@ -24,5 +24,10 @@ const { suggestions } = useSuggestions();
 .suggestion {
   cursor: pointer;
   margin: 10px 0;
+
+  &:hover {
+    color: #6DC3BB;
+    transition: color 0.25s;
+  }
 }
 </style>

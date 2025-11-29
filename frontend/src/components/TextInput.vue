@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { debounce } from '@/helpers/debounce';
 import { ref, watch } from 'vue';
@@ -22,16 +21,21 @@ const completeMessage = (completion: string) => {
 
 <template>
   <div class="container">
-    <h2>Word Suggester</h2>
+    <h2>Word and Sentence Suggestor</h2>
     <div class="form-group">
-      <label>Type a word</label>
-      <textarea v-model="message" placeholder="Type a word"></textarea>
+      <div class="field">
+        <textarea v-model="message" type="text" placeholder="Start typing..." />
+      </div>
     </div>
     <SuggestionBox :emit-completion="completeMessage" />
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+h2 {
+  text-align: center;
+}
+
 .container {
   max-width: 500px;
   margin: 0 auto;
@@ -47,30 +51,18 @@ label {
   font-weight: bold;
 }
 
-input, textarea {
+.field textarea {
   width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  box-sizing: border-box;
-}
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #d4d7e1;
+  font-size: 16px;
+  outline: none;
+  transition: border .2s;
 
-textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-button {
-  background-color: #4CAF50;
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #45a049;
+  &:focus {
+    border-color: #6DC3BB;
+  }
 }
 
 .output {
