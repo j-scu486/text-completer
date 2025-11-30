@@ -8,7 +8,8 @@ type Response = {
   suggestions: string[];
 };
 
-const suggestions = ref<string[]>([])
+const suggestions = ref<string[]>([]);
+const loading = ref<boolean>(true);
 
 export function useSuggestions() {
   const { updateErrors, clearErrors } = useErrors();
@@ -21,11 +22,14 @@ export function useSuggestions() {
       return;
     }
 
+    loading.value = true;
+
     const result = await fetch(`${COMPLETION_URL}?text=${text}`);
 
     if (!result.ok) {
       const data: ErrorResponse = await result.json();
       updateErrors(data);
+      loading.value = false;
 
       return;
     }
@@ -33,6 +37,7 @@ export function useSuggestions() {
     const data: Response = await result.json();
     suggestions.value = data.suggestions;
     clearErrors();
+    loading.value = false;
   }
 
   const saveCompletion = async (completion: string, text: string) => {
@@ -54,5 +59,5 @@ export function useSuggestions() {
     clearErrors();
   }
 
-  return { getCompletions, saveCompletion, suggestions }
+  return { getCompletions, saveCompletion, suggestions, loading }
 }
