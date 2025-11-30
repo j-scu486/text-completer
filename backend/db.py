@@ -11,7 +11,8 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 completion TEXT NOT NULL,
                 text TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(text, completion)
             )
         """)
 
@@ -21,7 +22,7 @@ def insert_completion(text: str, completion: str):
     with sqlite3.connect(database_path) as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "INSERT INTO completions (text, completion) VALUES (?, ?)",
+            "INSERT OR IGNORE INTO completions (text, completion) VALUES (?, ?)",
             (text, completion,)
         )
         conn.commit()
