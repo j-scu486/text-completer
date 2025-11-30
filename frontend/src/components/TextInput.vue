@@ -3,10 +3,12 @@ import { debounce } from '@/helpers/debounce';
 import { ref, watch } from 'vue';
 import { useSuggestions } from '@/composables/useSuggestions';
 import SuggestionBox from './SuggestionBox.vue';
+import { useErrors } from '@/composables/useErrors';
 
 const message = ref('');
 
 const { getCompletions, saveCompletion } = useSuggestions()
+const { errors } = useErrors();
 
 watch(message, debounce((newValue: string) => {
   getCompletions(newValue);
@@ -26,6 +28,9 @@ const completeMessage = (completion: string) => {
       <div class="field">
         <textarea v-model="message" type="text" placeholder="Start typing..." />
       </div>
+      <div class="error" v-for="(error, index) in errors" :key="index">
+        {{ error }}
+      </div>
     </div>
     <SuggestionBox :emit-completion="completeMessage" />
   </div>
@@ -43,6 +48,16 @@ h2 {
 
 .form-group {
   margin-bottom: 15px;
+  text-align: center;
+}
+
+.error {
+  background-color: rgb(245, 109, 109);
+  color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  display: inline-block;
+  margin: 10px 0;
 }
 
 label {

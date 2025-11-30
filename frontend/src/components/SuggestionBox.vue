@@ -22,8 +22,12 @@ const { suggestions } = useSuggestions();
 
 <style scoped>
 .suggestion {
+  display: inline-block;
   cursor: pointer;
-  margin: 10px 0;
+  margin: 10px;
+  background-color: white;
+  padding: 10px;
+  border-radius: 10px;
 
   &:hover {
     color: #6DC3BB;
