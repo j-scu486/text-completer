@@ -65,9 +65,9 @@ def completion(text: str = Query(
             if len(results) < minimum_completions:
                 raise HTTPException(status_code=500, detail="less than 5 completions")
         else:
-            results += trie.autocomplete(text)[:minimum_completions]
+            results += trie.autocomplete(text)
 
-        return AutocompleteResponse(prefix=text, suggestions=results)
+        return AutocompleteResponse(prefix=text, suggestions=results[:minimum_completions])
     except HTTPException:
         raise
     except Exception as e:
