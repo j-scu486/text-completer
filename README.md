@@ -88,3 +88,7 @@ Once the containers are running:
 - **Frontend**: http://localhost:5173
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
+
+## Closing notes
+
+- The Dockerfiles provided in both frontend and backend are *not* production ready. I believe setting this part up is outside the requirements of the assignment
