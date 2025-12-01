@@ -9,7 +9,7 @@ type Response = {
 };
 
 const suggestions = ref<string[]>([]);
-const loading = ref<boolean>(true);
+const loading = ref<boolean>(false);
 
 export function useSuggestions() {
   const { updateErrors, clearErrors } = useErrors();
